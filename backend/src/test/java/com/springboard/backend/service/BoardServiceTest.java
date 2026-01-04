@@ -74,7 +74,7 @@ class BoardServiceTest {
         assertThat(response).isNotNull();
         assertThat(response.getTitle()).isEqualTo("테스트 제목");
         assertThat(response.getContent()).isEqualTo("테스트 내용");
-        assertThat(response.getAuthor()).isEqualTo("테스트유저");
+        assertThat(response.getAuthorNickname()).isEqualTo("테스트유저");
     }
 
     @Test
