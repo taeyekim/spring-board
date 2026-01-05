@@ -1,0 +1,65 @@
+# ============================================
+# 🐳 Docker Compose - 3개 컨테이너 한번에 실행
+# ============================================
+
+services:
+  # ============================================
+  # 🗄️ MySQL 데이터베이스
+  # ============================================
+  mysql:
+    image: mysql:8.0
+    container_name: springboard-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: springboard
+      TZ: Asia/Seoul
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================
+  # ☕ Spring Boot 백엔드
+  # ============================================
+  backend:
+    build: ./backend
+    container_name: springboard-backend
+    restart: always
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      - DB_HOST=mysql
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - CORS_ORIGINS=${CORS_ORIGINS}
+    ports:
+      - "8080:8080"
+
+  # ============================================
+  # ⚛️ React 프론트엔드
+  # ============================================
+  frontend:
+    build: 
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+    container_name: springboard-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+    - "80:80"
+
+# ============================================
+# 💾 볼륨 (데이터 영속성)
+# ============================================
+volumes:
+  mysql_data:
